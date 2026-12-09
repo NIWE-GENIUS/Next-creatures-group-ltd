@@ -15,10 +15,20 @@ async function query(text, params = []) {
       console.log('Query executed', { text: text.slice(0, 80), duration, rows: result.rowCount });
     }
     return result;
-  } catch (error) {
-    console.error('Database query error:', { text, error: error.message });
-    throw error;
-  }
+ } catch (error) {
+  console.error('Database query error:', {
+    code: error.code,
+    message: error.message,
+    causes: error.errors?.map((cause) => ({
+      code: cause.code,
+      message: cause.message,
+      address: cause.address,
+      port: cause.port
+    }))
+  });
+
+  throw error;
+}
 }
 
 /**
